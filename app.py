@@ -6,7 +6,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 app = Flask(__name__)
 import os
 # Clave secreta necesaria para firmar y proteger las sesiones en Flask
-app.secret_key = 'clave_super_secreta_minimusic'
+app.secret_key = os.getenv("SECRET_KEY", "clave_super_secreta_minimusic")
 # Datos de conexión a la base de datos MariaDB/MySQL en local
 DB_CONFIG = {
 "host": os.getenv("DB_HOST", "127.0.0.1"),
