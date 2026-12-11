@@ -1,0 +1,37 @@
+services:
+  db:
+    image: docker.io/library/mariadb:11
+    container_name: minimusic_db
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+      MARIADB_DATABASE: ${DB_NAME:-minimusic}
+      MARIADB_USER: ${DB_USER:-minimusic_user}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-minimusic_pass}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:Z
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--su-mysql", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: minimusic_web
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-minimusic}
+      DB_USER: ${DB_USER:-minimusic_user}
+      DB_PASSWORD: ${DB_PASSWORD:-minimusic_pass}
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
